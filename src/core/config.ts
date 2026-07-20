@@ -1,0 +1,5 @@
+export const FIXED_TIMESTEP_SECONDS = 1 / 60
+export const PLAYER_SPEED = 3.25
+export const DEFAULT_CELL_ASPECT = 0.56
+export const BROWSER_RENDER_INTERVAL_MS = 50
+export const TERMINAL_RENDER_INTERVAL_MS = 66

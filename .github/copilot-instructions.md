@@ -1,0 +1,8 @@
+# Copilot Instructions
+
+- Keep `src/core/` platform-neutral; it must not import browser or Node APIs.
+- Browser and terminal adapters must use the same world, simulation, camera, and ASCII renderer.
+- The browser deploys below `/garden/`; preserve the Vite base path and subpath-safe assets.
+- Preserve strict TypeScript, formatting, lint, tests, and both production builds.
+- Keep files focused; extract shared helpers and split files approaching 300 lines.
+- Do not introduce Canvas or WebGL output: visible game imagery is rendered as text characters.
