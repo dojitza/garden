@@ -34,13 +34,13 @@ export function getMovementBasis(mode: ViewMode): {
 export function createCameraState(
   mode: ViewMode,
   player: PlayerState,
-  { width, height, cellAspect }: RenderOptions,
+  { width, height }: RenderOptions,
 ): CameraState {
-  const aspect = Math.max(0.1, (width * cellAspect) / Math.max(1, height))
+  const aspect = Math.max(0.1, width / Math.max(1, height))
   const playerTarget = player.position.clone().add(new Vector3(0, 0.85, 0))
 
   if (mode === 'overhead') {
-    const halfHeight = 8.6
+    const halfHeight = 7.6
     const camera = new OrthographicCamera(
       -halfHeight * aspect,
       halfHeight * aspect,

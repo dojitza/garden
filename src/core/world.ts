@@ -11,7 +11,15 @@ import {
 } from 'three'
 
 import { meshFromGeometry } from './mesh.ts'
-import type { PlayerState, TriangleMesh, WorldState } from './types.ts'
+import {
+  BARK_RAMP,
+  CLOAK_RAMP,
+  FOLIAGE_RAMP,
+  GRASS_RAMP,
+  LANTERN_RAMP,
+  SKIN_RAMP,
+} from './palette.ts'
+import type { PlayerState, Scene, TriangleMesh, WorldState } from './types.ts'
 
 function transform(
   position: Vector3,
@@ -30,7 +38,7 @@ function createGround(): TriangleMesh {
   geometry.setAttribute(
     'position',
     new Float32BufferAttribute(
-      [-12, 0, -12, -12, 0, 12, 12, 0, 12, 12, 0, -12],
+      [-16, 0, -16, -16, 0, 16, 16, 0, 16, 16, 0, -16],
       3,
     ),
   )
@@ -39,8 +47,9 @@ function createGround(): TriangleMesh {
   return meshFromGeometry({
     name: 'garden floor',
     geometry,
-    intensity: 0.72,
+    ramp: GRASS_RAMP,
     pattern: 'ground',
+    group: 'ground',
   })
 }
 
@@ -50,8 +59,9 @@ function createTree(center: Vector3): TriangleMesh[] {
       name: 'tree trunk',
       geometry: new CylinderGeometry(0.42, 0.62, 3.1, 7, 2),
       modelMatrix: transform(center.clone().add(new Vector3(0, 1.55, 0))),
-      intensity: 0.63,
+      ramp: BARK_RAMP,
       pattern: 'bark',
+      group: 'tree',
     }),
     meshFromGeometry({
       name: 'tree crown',
@@ -61,8 +71,9 @@ function createTree(center: Vector3): TriangleMesh[] {
         new Euler(0, 0.22, 0.08),
         new Vector3(2.05, 1.72, 1.85),
       ),
-      intensity: 0.74,
+      ramp: FOLIAGE_RAMP,
       pattern: 'foliage',
+      group: 'tree',
     }),
     meshFromGeometry({
       name: 'tree crown west',
@@ -72,8 +83,9 @@ function createTree(center: Vector3): TriangleMesh[] {
         new Euler(0.12, 0, -0.08),
         new Vector3(1.18, 1.1, 1.12),
       ),
-      intensity: 0.68,
+      ramp: FOLIAGE_RAMP,
       pattern: 'foliage',
+      group: 'tree',
     }),
     meshFromGeometry({
       name: 'tree crown east',
@@ -83,8 +95,9 @@ function createTree(center: Vector3): TriangleMesh[] {
         new Euler(-0.08, 0.3, 0.12),
         new Vector3(1.12, 1.2, 1.16),
       ),
-      intensity: 0.79,
+      ramp: FOLIAGE_RAMP,
       pattern: 'foliage',
+      group: 'tree',
     }),
   ]
 }
@@ -92,28 +105,28 @@ function createTree(center: Vector3): TriangleMesh[] {
 function createPlayerMeshes(): TriangleMesh[] {
   return [
     meshFromGeometry({
-      name: 'wanderer body',
-      geometry: new ConeGeometry(0.46, 1.12, 6, 1),
+      name: 'wanderer cloak',
+      geometry: new ConeGeometry(0.46, 1.12, 7, 1),
       modelMatrix: transform(new Vector3(0, 0.7, 0)),
-      intensity: 0.94,
-      pattern: 'player',
+      ramp: CLOAK_RAMP,
+      pattern: 'cloth',
+      group: 'player',
     }),
     meshFromGeometry({
       name: 'wanderer head',
       geometry: new IcosahedronGeometry(0.34, 0),
       modelMatrix: transform(new Vector3(0, 1.48, 0)),
-      intensity: 1,
-      pattern: 'player',
+      ramp: SKIN_RAMP,
+      pattern: 'cloth',
+      group: 'player',
     }),
     meshFromGeometry({
-      name: 'wanderer facing marker',
-      geometry: new ConeGeometry(0.16, 0.48, 4, 1),
-      modelMatrix: transform(
-        new Vector3(0, 1.18, -0.38),
-        new Euler(-Math.PI / 2, 0, 0),
-      ),
-      intensity: 0.88,
-      pattern: 'player',
+      name: 'wanderer lantern',
+      geometry: new IcosahedronGeometry(0.17, 0),
+      modelMatrix: transform(new Vector3(0.34, 0.94, -0.32)),
+      ramp: LANTERN_RAMP,
+      pattern: 'cloth',
+      group: 'player',
     }),
   ]
 }
@@ -145,23 +158,40 @@ export function createWorld(): WorldState {
 
 export function createPlayerState(): PlayerState {
   return {
-    position: new Vector3(0, 0, 4.5),
+    position: new Vector3(0, 0, 3.2),
     facing: 0,
   }
 }
 
-export function getSceneMeshes(
-  world: WorldState,
-  player: PlayerState,
-): TriangleMesh[] {
+export function createScene(world: WorldState, player: PlayerState): Scene {
   const playerTransform = new Matrix4()
     .makeRotationY(player.facing)
     .setPosition(player.position)
 
-  const transformedPlayer = world.playerMeshes.map((mesh) => ({
+  const playerMeshes = world.playerMeshes.map((mesh) => ({
     ...mesh,
     modelMatrix: playerTransform.clone().multiply(mesh.modelMatrix),
   }))
 
-  return [...world.staticMeshes, ...transformedPlayer]
+  // Blob shadows fall away from the light, keeping objects grounded.
+  const offsetX = -world.light.directionToLight.x * 0.7
+  const offsetZ = -world.light.directionToLight.z * 0.7
+
+  return {
+    meshes: [...world.staticMeshes, ...playerMeshes],
+    shadows: [
+      {
+        x: world.tree.center.x + offsetX * 1.6,
+        z: world.tree.center.z + offsetZ * 1.6,
+        radius: 2.6,
+        strength: 1,
+      },
+      {
+        x: player.position.x + offsetX,
+        z: player.position.z + offsetZ,
+        radius: 0.85,
+        strength: 0.9,
+      },
+    ],
+  }
 }

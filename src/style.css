@@ -1,12 +1,12 @@
 :root {
-  color: #10211a;
-  background: #d9e1bf;
-  font-family: 'Courier New', Courier, monospace;
+  color: #40332a;
+  background: #efdfc2;
+  font-family: ui-monospace, 'SF Mono', 'Courier New', Courier, monospace;
   font-synthesis: none;
-  text-rendering: geometricPrecision;
-  --ink: #10211a;
-  --paper: #d9e1bf;
-  --paper-dark: #bcc89e;
+  --ink: #40332a;
+  --ink-soft: rgba(64, 51, 42, 0.62);
+  --paper: #efdfc2;
+  --paper-deep: #e2cfae;
 }
 
 * {
@@ -25,14 +25,9 @@ body {
   overflow: hidden;
   background:
     radial-gradient(
-      circle at 50% 42%,
-      rgba(255, 255, 220, 0.2),
-      transparent 58%
-    ),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 3px,
-      rgba(16, 33, 26, 0.025) 3px 4px
+      circle at 50% 30%,
+      rgba(255, 246, 219, 0.75),
+      transparent 62%
     ),
     var(--paper);
 }
@@ -42,14 +37,14 @@ button {
 }
 
 .garden-shell {
-  width: min(100%, 1540px);
+  width: min(100%, 1180px);
   height: 100dvh;
-  min-height: 420px;
+  min-height: 400px;
   margin: 0 auto;
-  padding: clamp(12px, 2.2vw, 32px);
+  padding: clamp(12px, 2.2vw, 28px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(10px, 1.5vw, 20px);
+  gap: clamp(10px, 1.5vw, 18px);
 }
 
 .garden-header,
@@ -59,42 +54,49 @@ button {
   justify-content: space-between;
   gap: 18px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
 
 .eyebrow {
-  margin: 0 0 5px;
-  font-size: clamp(9px, 0.8vw, 12px);
-  opacity: 0.72;
+  margin: 0 0 6px;
+  font-size: clamp(9px, 0.8vw, 11px);
+  color: var(--ink-soft);
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(20px, 3vw, 42px);
+  font-size: clamp(20px, 3vw, 38px);
   font-weight: 700;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
   text-transform: lowercase;
 }
 
 .view-toggle {
-  min-width: 136px;
+  min-width: 140px;
   padding: 9px 12px;
   color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--ink);
+  background: #f8ecd2;
+  border: 2px solid var(--ink);
+  border-radius: 0;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  font-size: clamp(10px, 0.9vw, 12px);
   text-transform: uppercase;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 .view-toggle:hover,
 .view-toggle:focus-visible {
-  color: var(--paper);
+  color: #f8ecd2;
   background: var(--ink);
   outline: none;
+}
+
+.view-toggle:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
 .view-toggle__label {
@@ -106,66 +108,22 @@ h1 {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--ink);
-  background: var(--paper-dark);
-  box-shadow:
-    6px 6px 0 rgba(16, 33, 26, 0.9),
-    inset 0 0 80px rgba(16, 33, 26, 0.08);
-  cursor: crosshair;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  background: #2b241d;
+  box-shadow: 7px 7px 0 rgba(64, 51, 42, 0.85);
 }
 
 .garden-stage:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 3px solid var(--ink);
   outline-offset: 5px;
 }
 
-.ascii-canvas {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: pre;
-  color: var(--ink);
-  font-family: 'Courier New', Courier, monospace;
-  font-size: clamp(7px, min(1.15vw, 1.82vh), 18px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0;
+.garden-canvas {
+  display: block;
+  image-rendering: pixelated;
   user-select: none;
-  text-shadow: 0 0 0.01px var(--ink);
-}
-
-.garden-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(16, 33, 26, 0.1),
-      transparent 7% 93%,
-      rgba(16, 33, 26, 0.1)
-    ),
-    linear-gradient(
-      rgba(16, 33, 26, 0.08),
-      transparent 9% 91%,
-      rgba(16, 33, 26, 0.1)
-    );
-  mix-blend-mode: multiply;
-}
-
-.cell-probe {
-  position: absolute;
-  visibility: hidden;
-  pointer-events: none;
-  white-space: pre;
-  font:
-    700 clamp(7px, min(1.15vw, 1.82vh), 18px) / 1 'Courier New',
-    Courier,
-    monospace;
 }
 
 .garden-footer {
@@ -173,7 +131,7 @@ h1 {
   justify-content: flex-start;
   flex-wrap: wrap;
   min-height: 24px;
-  font-size: clamp(9px, 0.9vw, 13px);
+  font-size: clamp(9px, 0.9vw, 12px);
 }
 
 .garden-footer span {
@@ -181,7 +139,7 @@ h1 {
 }
 
 kbd {
-  padding: 2px 5px;
+  padding: 3px 6px;
   color: var(--paper);
   background: var(--ink);
   border: 0;
@@ -191,7 +149,7 @@ kbd {
 
 .coordinates {
   margin-left: auto;
-  opacity: 0.65;
+  color: var(--ink-soft);
 }
 
 @media (max-width: 620px) {
@@ -200,18 +158,12 @@ kbd {
   }
 
   .view-toggle {
-    min-width: 122px;
+    min-width: 124px;
     padding: 7px 9px;
     font-size: 10px;
   }
 
   .garden-footer span:nth-child(2) {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    scroll-behavior: auto !important;
   }
 }

@@ -1,22 +1,25 @@
 import { Matrix4, Vector3 } from 'three'
 import type { BufferGeometry } from 'three'
 
-import type { SurfacePattern, TriangleMesh } from './types.ts'
+import type { RgbColor } from './palette.ts'
+import type { OutlineGroup, SurfacePattern, TriangleMesh } from './types.ts'
 
 interface MeshOptions {
   name: string
   geometry: BufferGeometry
   modelMatrix?: Matrix4
-  intensity: number
+  ramp: readonly RgbColor[]
   pattern: SurfacePattern
+  group: OutlineGroup
 }
 
 export function meshFromGeometry({
   name,
   geometry,
   modelMatrix = new Matrix4(),
-  intensity,
+  ramp,
   pattern,
+  group,
 }: MeshOptions): TriangleMesh {
   const position = geometry.getAttribute('position')
   const vertices: Vector3[] = []
@@ -49,6 +52,7 @@ export function meshFromGeometry({
     vertices,
     triangles,
     modelMatrix: modelMatrix.clone(),
-    material: { intensity, pattern },
+    material: { ramp, pattern },
+    group,
   }
 }

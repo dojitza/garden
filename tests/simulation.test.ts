@@ -1,4 +1,3 @@
-import { Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 
 import { stepSimulation } from '../src/core/simulation.ts'
@@ -17,6 +16,7 @@ describe('garden simulation', () => {
     const world = createWorld()
     const straight = createPlayerState()
     const diagonal = createPlayerState()
+    const start = createPlayerState().position.clone()
 
     stepSimulation(straight, { ...STILL, forward: true }, 1, world, 'overhead')
     stepSimulation(
@@ -27,12 +27,8 @@ describe('garden simulation', () => {
       'overhead',
     )
 
-    expect(straight.position.distanceTo(new Vector3(0, 0, 4.5))).toBeCloseTo(
-      3.25,
-    )
-    expect(diagonal.position.distanceTo(new Vector3(0, 0, 4.5))).toBeCloseTo(
-      3.25,
-    )
+    expect(straight.position.distanceTo(start)).toBeCloseTo(3.25)
+    expect(diagonal.position.distanceTo(start)).toBeCloseTo(3.25)
   })
 
   it('prevents walking through the tree trunk', () => {

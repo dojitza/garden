@@ -1,6 +1,6 @@
 # The Quiet Garden
 
-A small shared ASCII world that renders the same geometry in a browser and a terminal. The first garden contains a wanderer, a procedural ground surface, and one still low-poly tree.
+A small cozy pixel-art world that renders the same geometry in a browser and a terminal. The first garden holds a wanderer, a grassy floor, and one still low-poly tree.
 
 **Live:** https://kotarski.dev/garden/
 
@@ -26,16 +26,29 @@ npm run terminal
 
 Run the complete quality gate with `npm run check`. Build both targets with `npm run build`; the browser output is written to `dist/`, and the terminal bundle to `dist-cli/garden.mjs`.
 
+## How it renders
+
+There is one CPU rasterizer and no GPU rendering. It fills an RGBA framebuffer, and each front end simply presents that buffer:
+
+- The browser draws it to a small 2D canvas that CSS upscales by a whole number, so every art pixel stays a crisp square.
+- The terminal draws two pixel rows per character row using an upper half block with truecolor foreground and background.
+
+The pixel-art look comes from a fixed set of shade ramps rather than smooth lighting:
+
+- `src/core/palette.ts` holds every colour ramp, ordered from shadow to highlight.
+- `src/core/render/pixelRenderer.ts` rasterizes triangles with a depth buffer, picks a flat ramp step per fragment, adds blob shadows and banded fog, then darkens silhouette edges into hand-drawn outlines.
+- `src/core/render/geometry.ts` projects and clips triangles against the near plane so large surfaces still draw when they straddle the camera.
+- `src/core/render/shading.ts` adds grass, bark, and foliage texture plus the ordered dither used for sky bands.
+
 ## Architecture
 
-- `src/core/world.ts` creates the deterministic floor, tree, and player meshes.
+- `src/core/world.ts` builds the deterministic floor, tree, and wanderer, and assembles the scene with its shadow casters.
 - `src/core/simulation.ts` implements fixed-step, camera-relative movement, bounds, and tree collision.
 - `src/core/cameras.ts` supplies overhead orthographic and trailing perspective matrices.
-- `src/core/render/` transforms and rasterizes triangles into a z-buffer, lights them, applies ordered dithering, and chooses ASCII glyphs.
-- `src/browser/` measures an HTML character grid and writes frames into a `<pre>` element.
-- `src/terminal/` draws the same frames with ANSI terminal control sequences.
+- `src/browser/` sizes the canvas, handles keyboard input, and runs the frame loop.
+- `src/terminal/` encodes frames as half blocks and drives the ANSI screen.
 
-Three.js is used for geometry and linear algebra only. The visible scene is not rendered with Canvas or WebGL.
+Three.js is used for geometry and linear algebra only.
 
 ## Deployment
 
@@ -43,6 +56,6 @@ Vite builds with the `/garden/` base path. A quality workflow validates pushes a
 
 ## Current scope
 
-This is a local, single-player prototype. There is no persistence, networking, animation, audio, mobile touch control, gardening interaction, or hosted terminal endpoint yet. The monochrome, high-contrast, ordered-dither presentation is inspired by early computer graphics and one-bit adventure games; all assets are generated in code.
+This is a local, single-player prototype. There is no persistence, networking, animation, audio, mobile touch control, gardening interaction, or hosted terminal endpoint yet. All art is generated in code; there are no image assets.
 
 MIT licensed.

@@ -1,21 +1,13 @@
 import process from 'node:process'
 import readline from 'node:readline'
 
-import {
-  DEFAULT_CELL_ASPECT,
-  FIXED_TIMESTEP_SECONDS,
-  TERMINAL_RENDER_INTERVAL_MS,
-} from '../core/config.ts'
+import { FIXED_TIMESTEP_SECONDS } from '../core/config.ts'
 import { createCameraState } from '../core/cameras.ts'
-import { frameToText } from '../core/frame.ts'
-import { renderAsciiFrame } from '../core/render/asciiRenderer.ts'
+import { frameToHalfBlocks } from '../core/render/halfBlock.ts'
+import { renderPixelFrame } from '../core/render/pixelRenderer.ts'
 import { stepSimulation } from '../core/simulation.ts'
 import type { InputState, ViewMode } from '../core/types.ts'
-import {
-  createPlayerState,
-  createWorld,
-  getSceneMeshes,
-} from '../core/world.ts'
+import { createPlayerState, createScene, createWorld } from '../core/world.ts'
 
 interface Keypress {
   ctrl?: boolean
@@ -39,7 +31,6 @@ if (!process.stdin.isTTY || !process.stdout.isTTY) {
   const cleanup = (): void => {
     if (closed) return
     closed = true
-    clearInterval(renderTimer)
     process.stdin.setRawMode(false)
     process.stdin.pause()
     process.stdout.write('\u001b[?25h\u001b[?1049l')
@@ -51,19 +42,20 @@ if (!process.stdin.isTTY || !process.stdout.isTTY) {
   }
 
   const render = (): void => {
-    const width = Math.max(36, Math.min(140, process.stdout.columns || 80))
-    const height = Math.max(12, Math.min(60, (process.stdout.rows || 30) - 2))
-    const options = { width, height, cellAspect: DEFAULT_CELL_ASPECT }
+    // Every terminal row draws two pixel rows, so art pixels stay square.
+    const width = Math.max(40, Math.min(160, process.stdout.columns || 80))
+    const rows = Math.max(12, Math.min(56, (process.stdout.rows || 30) - 1))
+    const options = { width, height: rows * 2 }
     const camera = createCameraState(mode, player, options)
-    const frame = renderAsciiFrame(
-      getSceneMeshes(world, player),
+    const frame = renderPixelFrame(
+      createScene(world, player),
       world,
       camera,
       options,
     )
     const status = ` WASD/ARROWS wander  SPACE/V view  Q quit  |  ${mode}  |  ${player.position.x.toFixed(1)} : ${(-player.position.z).toFixed(1)}`
     process.stdout.write(
-      `\u001b[H${frameToText(frame)}\u001b[J\n\u001b[7m${status.slice(0, width).padEnd(width)}\u001b[0m`,
+      `\u001b[H${frameToHalfBlocks(frame).join('\n')}\u001b[J\n\u001b[7m${status.slice(0, width).padEnd(width)}\u001b[0m`,
     )
   }
 
@@ -94,6 +86,5 @@ if (!process.stdin.isTTY || !process.stdout.isTTY) {
   process.on('SIGTERM', exit)
   process.on('exit', cleanup)
 
-  const renderTimer = setInterval(render, TERMINAL_RENDER_INTERVAL_MS)
   render()
 }
