@@ -1,12 +1,12 @@
 :root {
   color: #40332a;
-  background: #efdfc2;
+  background: #2b241d;
   font-family: ui-monospace, 'SF Mono', 'Courier New', Courier, monospace;
   font-synthesis: none;
   --ink: #40332a;
   --ink-soft: rgba(64, 51, 42, 0.62);
   --paper: #efdfc2;
-  --paper-deep: #e2cfae;
+  --plate: rgba(244, 231, 205, 0.86);
 }
 
 * {
@@ -16,20 +16,13 @@
 html,
 body,
 #app {
-  min-height: 100%;
+  height: 100%;
   margin: 0;
 }
 
 body {
-  min-height: 100dvh;
   overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 50% 30%,
-      rgba(255, 246, 219, 0.75),
-      transparent 62%
-    ),
-    var(--paper);
+  background: #2b241d;
 }
 
 button {
@@ -37,109 +30,129 @@ button {
 }
 
 .garden-shell {
-  width: min(100%, 1180px);
+  position: relative;
+  width: 100%;
   height: 100dvh;
-  min-height: 400px;
-  margin: 0 auto;
-  padding: clamp(12px, 2.2vw, 28px);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(10px, 1.5vw, 18px);
+  overflow: hidden;
 }
 
-.garden-header,
-.garden-footer {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 18px;
+.garden-stage {
+  position: absolute;
+  inset: 0;
+  background: #2b241d;
+}
+
+.garden-stage:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.garden-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.garden-hud {
+  position: absolute;
+  inset: 0;
+  padding: clamp(10px, 1.8vw, 22px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(8px, 1.2vw, 14px);
+  pointer-events: none;
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
 
+.hud-plate {
+  padding: 7px 11px;
+  color: var(--ink);
+  background: var(--plate);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(43, 36, 29, 0.55);
+}
+
+.hud-title {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+
 .eyebrow {
-  margin: 0 0 6px;
-  font-size: clamp(9px, 0.8vw, 11px);
+  margin: 0 0 3px;
+  font-size: clamp(8px, 0.7vw, 10px);
   color: var(--ink-soft);
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(20px, 3vw, 38px);
+  font-size: clamp(16px, 1.8vw, 26px);
   font-weight: 700;
   letter-spacing: -0.04em;
   text-transform: lowercase;
 }
 
 .view-toggle {
-  min-width: 140px;
-  padding: 9px 12px;
-  color: var(--ink);
-  background: #f8ecd2;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  cursor: pointer;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+  min-width: 138px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
   font-size: clamp(10px, 0.9vw, 12px);
   text-transform: uppercase;
-  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 .view-toggle:hover,
 .view-toggle:focus-visible {
-  color: #f8ecd2;
+  color: var(--paper);
   background: var(--ink);
   outline: none;
 }
 
 .view-toggle:active {
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 1px 1px 0 rgba(43, 36, 29, 0.55);
 }
 
 .view-toggle__label {
   opacity: 0.6;
 }
 
-.garden-stage {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  border: 3px solid var(--ink);
-  background: #2b241d;
-  box-shadow: 7px 7px 0 rgba(64, 51, 42, 0.85);
-}
-
-.garden-stage:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 5px;
-}
-
-.garden-canvas {
-  display: block;
-  image-rendering: pixelated;
-  user-select: none;
-}
-
-.garden-footer {
-  align-items: center;
-  justify-content: flex-start;
+.hud-controls {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: start;
+  align-self: end;
+  display: flex;
   flex-wrap: wrap;
-  min-height: 24px;
-  font-size: clamp(9px, 0.9vw, 12px);
+  gap: 14px;
+  font-size: clamp(9px, 0.8vw, 11px);
 }
 
-.garden-footer span {
+.hud-controls span {
   white-space: nowrap;
 }
 
+.hud-coordinates {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: end;
+  align-self: end;
+  font-size: clamp(9px, 0.8vw, 11px);
+  color: var(--ink-soft);
+}
+
 kbd {
-  padding: 3px 6px;
+  padding: 2px 5px;
   color: var(--paper);
   background: var(--ink);
   border: 0;
@@ -147,23 +160,17 @@ kbd {
   font: inherit;
 }
 
-.coordinates {
-  margin-left: auto;
-  color: var(--ink-soft);
-}
-
 @media (max-width: 620px) {
-  .garden-shell {
-    padding: 10px;
+  .garden-hud {
+    padding: 8px;
   }
 
   .view-toggle {
-    min-width: 124px;
-    padding: 7px 9px;
+    min-width: 118px;
     font-size: 10px;
   }
 
-  .garden-footer span:nth-child(2) {
+  .hud-controls span:nth-child(2) {
     display: none;
   }
 }

@@ -13,22 +13,22 @@ import { createBrowserInput } from './input.ts'
 export function startBrowserApp(root: HTMLElement): () => void {
   root.innerHTML = `
     <main class="garden-shell">
-      <header class="garden-header">
-        <div>
+      <section class="garden-stage" aria-label="Pixel art garden game" tabindex="0"></section>
+      <div class="garden-hud">
+        <div class="hud-plate hud-title">
           <p class="eyebrow">KOTARSKI.DEV / GARDEN</p>
           <h1>the quiet garden</h1>
         </div>
-        <button class="view-toggle" type="button" aria-label="Switch camera view">
+        <button class="hud-plate view-toggle" type="button" aria-label="Switch camera view">
           <span class="view-toggle__label">view</span>
           <span data-view>overhead</span>
         </button>
-      </header>
-      <section class="garden-stage" aria-label="Pixel art garden game" tabindex="0"></section>
-      <footer class="garden-footer">
-        <span><kbd>WASD</kbd> wander</span>
-        <span><kbd>SPACE</kbd> change view</span>
-        <span class="coordinates" data-coordinates></span>
-      </footer>
+        <div class="hud-plate hud-controls">
+          <span><kbd>WASD</kbd> wander</span>
+          <span><kbd>SPACE</kbd> change view</span>
+        </div>
+        <div class="hud-plate hud-coordinates" data-coordinates></div>
+      </div>
     </main>
   `
 

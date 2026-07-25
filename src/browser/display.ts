@@ -1,9 +1,9 @@
 import type { PixelFrame, RenderOptions } from '../core/types.ts'
 
 const MIN_WIDTH = 112
-const MAX_WIDTH = 300
+const MAX_WIDTH = 340
 const MIN_HEIGHT = 76
-const MAX_HEIGHT = 190
+const MAX_HEIGHT = 210
 const MIN_SCALE = 2
 const MAX_SCALE = 6
 
@@ -20,8 +20,9 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Owns a small canvas that is upscaled by an integer factor with CSS, so every
- * art pixel stays a crisp square block.
+ * Owns a small canvas that CSS stretches across its container. The art
+ * resolution is derived from the container, so the aspect ratio matches and the
+ * upscale stays uniform, keeping every art pixel a square block.
  */
 export function createDisplay(container: HTMLElement): Display {
   const canvas = document.createElement('canvas')
@@ -64,8 +65,6 @@ export function createDisplay(container: HTMLElement): Display {
     canvas.width = options.width
     canvas.height = options.height
     context.imageSmoothingEnabled = false
-    canvas.style.width = `${options.width * scale}px`
-    canvas.style.height = `${options.height * scale}px`
 
     return options
   }
