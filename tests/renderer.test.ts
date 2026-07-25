@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { createCameraState } from '../src/core/cameras.ts'
+import { createCameraState, VIEW_MODES } from '../src/core/cameras.ts'
 import { SKY_TOP } from '../src/core/palette.ts'
 import { renderPixelFrame } from '../src/core/render/pixelRenderer.ts'
-import type { PixelFrame } from '../src/core/types.ts'
+import type { PixelFrame, ViewMode } from '../src/core/types.ts'
 import {
   createPlayerState,
   createScene,
@@ -12,7 +12,7 @@ import {
 
 const OPTIONS = { width: 96, height: 64 }
 
-function frameFor(mode: 'overhead' | 'perspective'): PixelFrame {
+function frameFor(mode: ViewMode): PixelFrame {
   const world = createWorld()
   const player = createPlayerState()
   return renderPixelFrame(
@@ -48,22 +48,25 @@ function uniqueColors(frame: PixelFrame): Set<string> {
 }
 
 describe('pixel renderer', () => {
-  it.each(['overhead', 'perspective'] as const)(
-    'renders deterministic opaque %s frames',
-    (mode) => {
-      const first = frameFor(mode)
-      const second = frameFor(mode)
+  it.each(VIEW_MODES)('renders deterministic opaque %s frames', (mode) => {
+    const first = frameFor(mode)
+    const second = frameFor(mode)
 
-      expect(first.width).toBe(OPTIONS.width)
-      expect(first.height).toBe(OPTIONS.height)
-      expect(first.pixels).toHaveLength(OPTIONS.width * OPTIONS.height * 4)
-      expect(Array.from(second.pixels)).toEqual(Array.from(first.pixels))
+    expect(first.width).toBe(OPTIONS.width)
+    expect(first.height).toBe(OPTIONS.height)
+    expect(first.pixels).toHaveLength(OPTIONS.width * OPTIONS.height * 4)
+    expect(Array.from(second.pixels)).toEqual(Array.from(first.pixels))
 
-      for (let index = 3; index < first.pixels.length; index += 4) {
-        expect(first.pixels[index]).toBe(255)
-      }
-    },
-  )
+    for (let index = 3; index < first.pixels.length; index += 4) {
+      expect(first.pixels[index]).toBe(255)
+    }
+  })
+
+  it('draws a different image in every view', () => {
+    const images = VIEW_MODES.map((mode) => frameFor(mode).pixels.join())
+
+    expect(new Set(images).size).toBe(VIEW_MODES.length)
+  })
 
   it('keeps a limited palette so the art reads as flat pixel shading', () => {
     const colors = uniqueColors(frameFor('perspective'))

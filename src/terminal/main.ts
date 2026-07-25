@@ -2,7 +2,7 @@ import process from 'node:process'
 import readline from 'node:readline'
 
 import { FIXED_TIMESTEP_SECONDS } from '../core/config.ts'
-import { createCameraState } from '../core/cameras.ts'
+import { createCameraState, nextViewMode } from '../core/cameras.ts'
 import { frameToHalfBlocks } from '../core/render/halfBlock.ts'
 import { renderPixelFrame } from '../core/render/pixelRenderer.ts'
 import { stepSimulation } from '../core/simulation.ts'
@@ -53,7 +53,7 @@ if (!process.stdin.isTTY || !process.stdout.isTTY) {
       camera,
       options,
     )
-    const status = ` WASD/ARROWS wander  SPACE/V view  Q quit  |  ${mode}  |  ${player.position.x.toFixed(1)} : ${(-player.position.z).toFixed(1)}`
+    const status = ` WASD/ARROWS wander  SPACE/V cycle view  Q quit  |  ${mode}  |  ${player.position.x.toFixed(1)} : ${(-player.position.z).toFixed(1)}`
     process.stdout.write(
       `\u001b[H${frameToHalfBlocks(frame).join('\n')}\u001b[J\n\u001b[7m${status.slice(0, width).padEnd(width)}\u001b[0m`,
     )
@@ -63,7 +63,7 @@ if (!process.stdin.isTTY || !process.stdout.isTTY) {
     if (key.ctrl && key.name === 'c') exit()
     if (key.name === 'q' || key.name === 'escape') exit()
     if (key.name === 'space' || key.name === 'v') {
-      mode = mode === 'overhead' ? 'perspective' : 'overhead'
+      mode = nextViewMode(mode)
       render()
       return
     }

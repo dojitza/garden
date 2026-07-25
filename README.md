@@ -6,13 +6,19 @@ A small cozy pixel-art world that renders the same geometry in a browser and a t
 
 ## Controls
 
-| Action      | Browser                          | Terminal                |
-| ----------- | -------------------------------- | ----------------------- |
-| Move        | `WASD` or arrow keys             | `WASD` or arrow keys    |
-| Change view | `Space`, `V`, or the view button | `Space` or `V`          |
-| Quit        | —                                | `Q`, `Esc`, or `Ctrl-C` |
+| Action     | Browser                          | Terminal                |
+| ---------- | -------------------------------- | ----------------------- |
+| Move       | `WASD` or arrow keys             | `WASD` or arrow keys    |
+| Cycle view | `Space`, `V`, or the view button | `Space` or `V`          |
+| Quit       | —                                | `Q`, `Esc`, or `Ctrl-C` |
 
-The overhead view is orthographic. The perspective view is a lower trailing camera. Both use the same player position, geometry, lighting, collision, and renderer.
+There are three cameras, cycled in order:
+
+- **Overhead** — orthographic straight down, a map of the garden.
+- **Isometric** — orthographic at a 45 degree yaw and 30 degree pitch, the classic two-to-one pixel-art angle.
+- **Perspective** — a lower trailing camera that shows the horizon.
+
+All three follow the player and share the same world, geometry, lighting, collision, and renderer. Movement is always relative to the camera you are looking through.
 
 ## Run locally
 
@@ -44,7 +50,7 @@ The pixel-art look comes from a fixed set of shade ramps rather than smooth ligh
 
 - `src/core/world.ts` builds the deterministic floor, tree, and wanderer, and assembles the scene with its shadow casters.
 - `src/core/simulation.ts` implements fixed-step, camera-relative movement, bounds, and tree collision.
-- `src/core/cameras.ts` supplies overhead orthographic and trailing perspective matrices.
+- `src/core/cameras.ts` supplies the overhead, isometric, and trailing perspective matrices, plus the view cycle order.
 - `src/browser/` sizes the canvas, handles keyboard input, and runs the frame loop.
 - `src/terminal/` encodes frames as half blocks and drives the ANSI screen.
 

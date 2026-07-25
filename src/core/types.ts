@@ -2,7 +2,7 @@ import type { Matrix4, Vector3 } from 'three'
 
 import type { RgbColor } from './palette.ts'
 
-export type ViewMode = 'overhead' | 'perspective'
+export type ViewMode = 'overhead' | 'isometric' | 'perspective'
 export type SurfacePattern = 'ground' | 'bark' | 'foliage' | 'cloth'
 /** Silhouettes are outlined between groups, never inside one. */
 export type OutlineGroup = 'ground' | 'tree' | 'player'

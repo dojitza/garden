@@ -2,7 +2,7 @@ import {
   BROWSER_RENDER_INTERVAL_MS,
   FIXED_TIMESTEP_SECONDS,
 } from '../core/config.ts'
-import { createCameraState } from '../core/cameras.ts'
+import { createCameraState, nextViewMode } from '../core/cameras.ts'
 import { renderPixelFrame } from '../core/render/pixelRenderer.ts'
 import { stepSimulation } from '../core/simulation.ts'
 import type { ViewMode } from '../core/types.ts'
@@ -25,7 +25,7 @@ export function startBrowserApp(root: HTMLElement): () => void {
         </button>
         <div class="hud-plate hud-controls">
           <span><kbd>WASD</kbd> wander</span>
-          <span><kbd>SPACE</kbd> change view</span>
+          <span><kbd>SPACE</kbd> cycle view</span>
         </div>
         <div class="hud-plate hud-coordinates" data-coordinates></div>
       </div>
@@ -63,12 +63,15 @@ export function startBrowserApp(root: HTMLElement): () => void {
   }
 
   const updateViewLabel = (): void => {
-    viewLabel.textContent = mode === 'overhead' ? 'overhead' : 'perspective'
-    toggleButton.setAttribute('aria-pressed', String(mode === 'perspective'))
+    viewLabel.textContent = mode
+    toggleButton.setAttribute(
+      'aria-label',
+      `Switch camera view, currently ${mode}`,
+    )
   }
 
   const toggleView = (): void => {
-    mode = mode === 'overhead' ? 'perspective' : 'overhead'
+    mode = nextViewMode(mode)
     updateViewLabel()
     render()
     stage.focus({ preventScroll: true })

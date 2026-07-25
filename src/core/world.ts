@@ -38,7 +38,7 @@ function createGround(): TriangleMesh {
   geometry.setAttribute(
     'position',
     new Float32BufferAttribute(
-      [-16, 0, -16, -16, 0, 16, 16, 0, 16, 16, 0, -16],
+      [-26, 0, -26, -26, 0, 26, 26, 0, 26, 26, 0, -26],
       3,
     ),
   )
