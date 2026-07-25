@@ -163,15 +163,25 @@ export function createPlayerState(): PlayerState {
   }
 }
 
-export function createScene(world: WorldState, player: PlayerState): Scene {
+/**
+ * Builds the drawable scene. The wanderer's body is left out in first person,
+ * where the camera sits inside it, but their shadow still falls on the grass.
+ */
+export function createScene(
+  world: WorldState,
+  player: PlayerState,
+  showPlayer = true,
+): Scene {
   const playerTransform = new Matrix4()
     .makeRotationY(player.facing)
     .setPosition(player.position)
 
-  const playerMeshes = world.playerMeshes.map((mesh) => ({
-    ...mesh,
-    modelMatrix: playerTransform.clone().multiply(mesh.modelMatrix),
-  }))
+  const playerMeshes = showPlayer
+    ? world.playerMeshes.map((mesh) => ({
+        ...mesh,
+        modelMatrix: playerTransform.clone().multiply(mesh.modelMatrix),
+      }))
+    : []
 
   // Blob shadows fall away from the light, keeping objects grounded.
   const offsetX = -world.light.directionToLight.x * 0.7

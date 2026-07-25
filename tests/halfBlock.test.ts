@@ -51,7 +51,7 @@ describe('terminal half-block encoder', () => {
     const frame = renderPixelFrame(
       createScene(world, player),
       world,
-      createCameraState('perspective', player, options),
+      createCameraState({ mode: 'perspective', zoom: 1 }, player, options),
       options,
     )
     const rows = frameToHalfBlocks(frame)

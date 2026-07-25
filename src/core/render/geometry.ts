@@ -1,5 +1,5 @@
-import { Vector4 } from 'three'
 import type { Matrix4, Vector3 } from 'three'
+import { Vector4 } from 'three'
 
 /** Anything at or behind this homogeneous depth is clipped away. */
 const NEAR_W = 0.0005

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { createCameraState, VIEW_MODES } from '../src/core/cameras.ts'
+import {
+  createCameraState,
+  isFirstPerson,
+  VIEW_MODES,
+  ZOOM_LEVELS,
+} from '../src/core/cameras.ts'
 import { SKY_TOP } from '../src/core/palette.ts'
 import { renderPixelFrame } from '../src/core/render/pixelRenderer.ts'
 import type { PixelFrame, ViewMode } from '../src/core/types.ts'
@@ -12,13 +17,14 @@ import {
 
 const OPTIONS = { width: 96, height: 64 }
 
-function frameFor(mode: ViewMode): PixelFrame {
+function frameFor(mode: ViewMode, zoom = 1): PixelFrame {
   const world = createWorld()
   const player = createPlayerState()
+  const view = { mode, zoom }
   return renderPixelFrame(
-    createScene(world, player),
+    createScene(world, player, !isFirstPerson(view)),
     world,
-    createCameraState(mode, player, OPTIONS),
+    createCameraState(view, player, OPTIONS),
     OPTIONS,
   )
 }
@@ -62,10 +68,14 @@ describe('pixel renderer', () => {
     }
   })
 
-  it('draws a different image in every view', () => {
-    const images = VIEW_MODES.map((mode) => frameFor(mode).pixels.join())
+  it('draws a different image at every zoom step of every view', () => {
+    const images = VIEW_MODES.flatMap((mode) =>
+      Array.from({ length: ZOOM_LEVELS[mode] }, (_, zoom) =>
+        frameFor(mode, zoom).pixels.join(),
+      ),
+    )
 
-    expect(new Set(images).size).toBe(VIEW_MODES.length)
+    expect(new Set(images).size).toBe(images.length)
   })
 
   it('keeps a limited palette so the art reads as flat pixel shading', () => {
@@ -119,13 +129,13 @@ describe('pixel renderer', () => {
     const overhead = renderPixelFrame(
       scene,
       world,
-      createCameraState('overhead', player, OPTIONS),
+      createCameraState({ mode: 'overhead', zoom: 2 }, player, OPTIONS),
       OPTIONS,
     )
     const perspective = renderPixelFrame(
       scene,
       world,
-      createCameraState('perspective', player, OPTIONS),
+      createCameraState({ mode: 'perspective', zoom: 1 }, player, OPTIONS),
       OPTIONS,
     )
 
@@ -133,5 +143,36 @@ describe('pixel renderer', () => {
       Array.from(perspective.pixels),
     )
     expect(player.position.toArray()).toEqual([0, 0, 3.2])
+  })
+
+  it('hides the wanderer in first person but keeps their shadow', () => {
+    const world = createWorld()
+    const player = createPlayerState()
+    const view = {
+      mode: 'perspective' as const,
+      zoom: ZOOM_LEVELS.perspective - 1,
+    }
+    const camera = createCameraState(view, player, OPTIONS)
+
+    expect(isFirstPerson(view)).toBe(true)
+
+    const hidden = renderPixelFrame(
+      createScene(world, player, false),
+      world,
+      camera,
+      OPTIONS,
+    )
+    const shown = renderPixelFrame(
+      createScene(world, player, true),
+      world,
+      camera,
+      OPTIONS,
+    )
+
+    expect(Array.from(hidden.pixels)).not.toEqual(Array.from(shown.pixels))
+    expect(createScene(world, player, false).meshes).toHaveLength(
+      world.staticMeshes.length,
+    )
+    expect(createScene(world, player, false).shadows).toHaveLength(2)
   })
 })

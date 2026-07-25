@@ -1,7 +1,7 @@
 # Copilot Instructions
 
 - Keep `src/core/` platform-neutral; it must not import browser or Node APIs.
-- Browser and terminal adapters must use the same world, simulation, camera, and pixel renderer.
+- Browser and terminal adapters must use the same world, simulation, camera, view controller, and pixel renderer. Put shared behaviour in `src/core/` rather than duplicating it in an adapter.
 - The browser deploys below `/garden/`; preserve the Vite base path and subpath-safe assets.
 - Preserve strict TypeScript, formatting, lint, tests, and both production builds.
 - Keep files focused; extract shared helpers and split files approaching 300 lines.

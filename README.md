@@ -10,15 +10,24 @@ A small cozy pixel-art world that renders the same geometry in a browser and a t
 | ---------- | -------------------------------- | ----------------------- |
 | Move       | `WASD` or arrow keys             | `WASD` or arrow keys    |
 | Cycle view | `Space`, `V`, or the view button | `Space` or `V`          |
+| Zoom       | `+` / `-`, or the mouse wheel    | `+` / `-`               |
 | Quit       | —                                | `Q`, `Esc`, or `Ctrl-C` |
 
 There are three cameras, cycled in order:
 
 - **Overhead** — orthographic straight down, a map of the garden.
 - **Isometric** — orthographic at a 45 degree yaw and 30 degree pitch, the classic two-to-one pixel-art angle.
-- **Perspective** — a lower trailing camera that shows the horizon.
+- **Perspective** — a trailing camera that shows the horizon.
 
-All three follow the player and share the same world, geometry, lighting, collision, and renderer. Movement is always relative to the camera you are looking through.
+Each view has four zoom steps and remembers where you left it. The orthographic
+views tighten their frustum; the perspective view walks the camera in. Zooming
+all the way into the perspective view arrives at **first person**, where the
+camera sits at eye height, the wanderer's body is hidden, and only their shadow
+remains on the grass.
+
+All views follow the player and share the same world, geometry, lighting,
+collision, and renderer. Movement is always relative to the camera you are
+looking through, and the wanderer turns smoothly toward wherever you walk.
 
 ## Run locally
 
@@ -50,7 +59,8 @@ The pixel-art look comes from a fixed set of shade ramps rather than smooth ligh
 
 - `src/core/world.ts` builds the deterministic floor, tree, and wanderer, and assembles the scene with its shadow casters.
 - `src/core/simulation.ts` implements fixed-step, camera-relative movement, bounds, and tree collision.
-- `src/core/cameras.ts` supplies the overhead, isometric, and trailing perspective matrices, plus the view cycle order.
+- `src/core/cameras.ts` supplies the overhead, isometric, perspective, and first-person cameras, along with the zoom steps for each.
+- `src/core/view.ts` holds the shared view controller: the cycle order and the zoom step remembered per view.
 - `src/browser/` sizes the canvas, handles keyboard input, and runs the frame loop.
 - `src/terminal/` encodes frames as half blocks and drives the ANSI screen.
 

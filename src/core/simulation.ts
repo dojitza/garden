@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 
-import { PLAYER_SPEED } from './config.ts'
 import { getMovementBasis } from './cameras.ts'
+import { PLAYER_SPEED, TURN_SPEED } from './config.ts'
 import type { InputState, PlayerState, ViewMode, WorldState } from './types.ts'
 
 function collidesWithTree(position: Vector3, world: WorldState): boolean {
@@ -52,6 +52,23 @@ function resolveMovement(
   return current.clone()
 }
 
+/** Shortest signed angle from `from` to `to`, wrapped to [-PI, PI]. */
+function angleDelta(from: number, to: number): number {
+  const delta = to - from
+  return Math.atan2(Math.sin(delta), Math.cos(delta))
+}
+
+/**
+ * Rotates toward a heading at a capped rate. Snapping instantly would whip the
+ * first-person camera around every time the walking direction changes.
+ */
+function turnToward(current: number, target: number, maxStep: number): number {
+  const delta = angleDelta(current, target)
+  if (Math.abs(delta) <= maxStep) return target
+  const turned = current + Math.sign(delta) * maxStep
+  return Math.atan2(Math.sin(turned), Math.cos(turned))
+}
+
 export function stepSimulation(
   player: PlayerState,
   input: InputState,
@@ -78,6 +95,10 @@ export function stepSimulation(
 
   if (actualMovement.lengthSq() > 1e-10) {
     player.position.copy(nextPosition)
-    player.facing = Math.atan2(actualMovement.x, -actualMovement.z)
+    player.facing = turnToward(
+      player.facing,
+      Math.atan2(actualMovement.x, -actualMovement.z),
+      TURN_SPEED * elapsedSeconds,
+    )
   }
 }

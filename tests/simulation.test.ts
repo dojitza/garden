@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { FIXED_TIMESTEP_SECONDS, TURN_SPEED } from '../src/core/config.ts'
 import { stepSimulation } from '../src/core/simulation.ts'
 import type { InputState } from '../src/core/types.ts'
 import { createPlayerState, createWorld } from '../src/core/world.ts'
@@ -12,6 +13,60 @@ const STILL: InputState = {
 }
 
 describe('garden simulation', () => {
+  it('turns gradually toward the way the wanderer is walking', () => {
+    const world = createWorld()
+    const player = createPlayerState()
+    player.facing = 0
+
+    const maxStep = TURN_SPEED * FIXED_TIMESTEP_SECONDS
+    let previous = player.facing
+
+    for (let frame = 0; frame < 3; frame += 1) {
+      stepSimulation(
+        player,
+        { ...STILL, right: true },
+        FIXED_TIMESTEP_SECONDS,
+        world,
+        'overhead',
+      )
+      const turned = Math.abs(player.facing - previous)
+      expect(turned).toBeGreaterThan(0)
+      expect(turned).toBeLessThanOrEqual(maxStep + 1e-9)
+      previous = player.facing
+    }
+
+    // Given enough frames it settles on the heading, here due east.
+    for (let frame = 0; frame < 60; frame += 1) {
+      stepSimulation(
+        player,
+        { ...STILL, right: true },
+        FIXED_TIMESTEP_SECONDS,
+        world,
+        'overhead',
+      )
+    }
+
+    expect(player.facing).toBeCloseTo(Math.PI / 2)
+  })
+
+  it('takes the short way round when reversing direction', () => {
+    const world = createWorld()
+    const player = createPlayerState()
+    player.facing = -Math.PI + 0.05
+
+    stepSimulation(
+      player,
+      { ...STILL, forward: true, left: true },
+      FIXED_TIMESTEP_SECONDS,
+      world,
+      'overhead',
+    )
+
+    // Target is -3PI/4, so it must wrap backwards rather than sweep forwards.
+    expect(player.facing).toBeLessThan(Math.PI)
+    expect(player.facing).toBeGreaterThan(-Math.PI)
+  })
+
   it('normalizes diagonal movement speed', () => {
     const world = createWorld()
     const straight = createPlayerState()

@@ -16,7 +16,20 @@ export interface BrowserInput {
   destroy: () => void
 }
 
-export function createBrowserInput(onToggleView: () => void): BrowserInput {
+export interface BrowserInputHandlers {
+  onCycleView: () => void
+  onZoomIn: () => void
+  onZoomOut: () => void
+}
+
+const zoomInKeys = new Set(['Equal', 'NumpadAdd', 'BracketRight'])
+const zoomOutKeys = new Set(['Minus', 'NumpadSubtract', 'BracketLeft'])
+
+export function createBrowserInput({
+  onCycleView,
+  onZoomIn,
+  onZoomOut,
+}: BrowserInputHandlers): BrowserInput {
   const state: InputState = {
     forward: false,
     backward: false,
@@ -40,7 +53,19 @@ export function createBrowserInput(onToggleView: () => void): BrowserInput {
     }
 
     if ((event.code === 'Space' || event.code === 'KeyV') && !event.repeat) {
-      onToggleView()
+      onCycleView()
+      event.preventDefault()
+      return
+    }
+
+    if (zoomInKeys.has(event.code)) {
+      onZoomIn()
+      event.preventDefault()
+      return
+    }
+
+    if (zoomOutKeys.has(event.code)) {
+      onZoomOut()
       event.preventDefault()
     }
   }
@@ -53,9 +78,16 @@ export function createBrowserInput(onToggleView: () => void): BrowserInput {
     }
   }
 
+  const onWheel = (event: WheelEvent): void => {
+    if (event.deltaY === 0) return
+    if (event.deltaY < 0) onZoomIn()
+    else onZoomOut()
+  }
+
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('keyup', onKeyUp)
   window.addEventListener('blur', clear)
+  window.addEventListener('wheel', onWheel, { passive: true })
   document.addEventListener('visibilitychange', clear)
 
   return {
@@ -64,6 +96,7 @@ export function createBrowserInput(onToggleView: () => void): BrowserInput {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('blur', clear)
+      window.removeEventListener('wheel', onWheel)
       document.removeEventListener('visibilitychange', clear)
     },
   }

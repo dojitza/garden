@@ -1,12 +1,13 @@
 import process from 'node:process'
 import readline from 'node:readline'
 
+import { createCameraState, isFirstPerson } from '../core/cameras.ts'
 import { FIXED_TIMESTEP_SECONDS } from '../core/config.ts'
-import { createCameraState, nextViewMode } from '../core/cameras.ts'
 import { frameToHalfBlocks } from '../core/render/halfBlock.ts'
 import { renderPixelFrame } from '../core/render/pixelRenderer.ts'
 import { stepSimulation } from '../core/simulation.ts'
-import type { InputState, ViewMode } from '../core/types.ts'
+import type { InputState } from '../core/types.ts'
+import { createViewController } from '../core/view.ts'
 import { createPlayerState, createScene, createWorld } from '../core/world.ts'
 
 interface Keypress {
@@ -20,7 +21,7 @@ if (!process.stdin.isTTY || !process.stdout.isTTY) {
 } else {
   const world = createWorld()
   const player = createPlayerState()
-  let mode: ViewMode = 'overhead'
+  const view = createViewController()
   let closed = false
 
   readline.emitKeypressEvents(process.stdin)
@@ -46,24 +47,36 @@ if (!process.stdin.isTTY || !process.stdout.isTTY) {
     const width = Math.max(40, Math.min(160, process.stdout.columns || 80))
     const rows = Math.max(12, Math.min(56, (process.stdout.rows || 30) - 1))
     const options = { width, height: rows * 2 }
-    const camera = createCameraState(mode, player, options)
+    const camera = createCameraState(view.settings, player, options)
     const frame = renderPixelFrame(
-      createScene(world, player),
+      createScene(world, player, !isFirstPerson(view.settings)),
       world,
       camera,
       options,
     )
-    const status = ` WASD/ARROWS wander  SPACE/V cycle view  Q quit  |  ${mode}  |  ${player.position.x.toFixed(1)} : ${(-player.position.z).toFixed(1)}`
+    const status = ` WASD wander  SPACE view  +/- zoom  Q quit  |  ${view.label()} ${view.zoomLabel()}  |  ${player.position.x.toFixed(1)} : ${(-player.position.z).toFixed(1)}`
     process.stdout.write(
       `\u001b[H${frameToHalfBlocks(frame).join('\n')}\u001b[J\n\u001b[7m${status.slice(0, width).padEnd(width)}\u001b[0m`,
     )
   }
 
-  process.stdin.on('keypress', (_character: string, key: Keypress) => {
+  process.stdin.on('keypress', (character: string, key: Keypress) => {
     if (key.ctrl && key.name === 'c') exit()
     if (key.name === 'q' || key.name === 'escape') exit()
     if (key.name === 'space' || key.name === 'v') {
-      mode = nextViewMode(mode)
+      view.cycleMode()
+      render()
+      return
+    }
+
+    if (character === '+' || character === '=') {
+      view.zoomIn()
+      render()
+      return
+    }
+
+    if (character === '-' || character === '_') {
+      view.zoomOut()
       render()
       return
     }
@@ -76,7 +89,13 @@ if (!process.stdin.isTTY || !process.stdout.isTTY) {
     }
 
     if (input.forward || input.backward || input.left || input.right) {
-      stepSimulation(player, input, FIXED_TIMESTEP_SECONDS * 6, world, mode)
+      stepSimulation(
+        player,
+        input,
+        FIXED_TIMESTEP_SECONDS * 6,
+        world,
+        view.settings.mode,
+      )
       render()
     }
   })

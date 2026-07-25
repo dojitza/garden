@@ -1,5 +1,5 @@
-import { Matrix4, Vector3 } from 'three'
 import type { BufferGeometry } from 'three'
+import { Matrix4, Vector3 } from 'three'
 
 import type { RgbColor } from './palette.ts'
 import type { OutlineGroup, SurfacePattern, TriangleMesh } from './types.ts'
